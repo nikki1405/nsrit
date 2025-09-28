@@ -105,6 +105,15 @@ export function Navbar() {
                       My Matches
                     </Link>
                   )}
+                  <Link href="/health-assessment" className="text-foreground hover:text-primary transition-colors">
+                    Health Assessment
+                  </Link>
+                  <Link href="/consultation" className="text-foreground hover:text-primary transition-colors">
+                    Consultation
+                  </Link>
+                  <Link href="/financial-assistance" className="text-foreground hover:text-primary transition-colors">
+                    Financial Aid
+                  </Link>
                 </>
               ) : (
                 <>
@@ -208,6 +217,27 @@ export function Navbar() {
                       My Matches
                     </Link>
                   )}
+                  <Link
+                    href="/health-assessment"
+                    className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Health Assessment
+                  </Link>
+                  <Link
+                    href="/consultation"
+                    className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Consultation
+                  </Link>
+                  <Link
+                    href="/financial-assistance"
+                    className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Financial Aid
+                  </Link>
                 </>
               ) : (
                 <>

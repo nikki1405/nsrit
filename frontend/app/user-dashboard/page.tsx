@@ -34,6 +34,7 @@ interface User {
 
 export default function UserDashboard() {
   const [user, setUser] = useState<User | null>(null)
+  const [doctorApproved, setDoctorApproved] = useState<boolean>(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -50,6 +51,10 @@ export default function UserDashboard() {
     }
 
     setUser(parsedUser)
+
+    // Mock approval status - in real app fetch from backend
+    const approval = localStorage.getItem("doctorApproved")
+    setDoctorApproved(approval === "true")
   }, [router])
 
   if (!user) {
@@ -349,7 +354,7 @@ export default function UserDashboard() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Button asChild className="h-auto p-4 flex flex-col items-center space-y-2">
-                <Link href="/upload">
+                <Link href="/upload/stemcells ">
                   <Upload className="h-6 w-6" />
                   <span>Upload New Data</span>
                 </Link>

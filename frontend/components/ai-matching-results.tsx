@@ -19,12 +19,17 @@ import {
   CheckCircle,
   BarChart3,
   Zap,
+  Database,
 } from "lucide-react"
-import type { MatchResult } from "@/lib/ai-matching"
+import type { MatchResult, BioSampleData } from "@/lib/ai-matching"
+import { generatePDFReport } from "@/lib/pdf-generator"
+import { ContactOwnerModal } from "@/components/contact-owner-modal"
+import { StorageManagement } from "@/components/storage-management"
 
 interface AIMatchingResultsProps {
   matches: MatchResult[]
   isLoading?: boolean
+  sampleData?: BioSampleData
   onContactOwner: (matchId: string) => void
   onSendToDoctor: (matchId: string) => void
   onRequestMoreMatches: () => void
@@ -34,12 +39,17 @@ interface AIMatchingResultsProps {
 export function AIMatchingResults({
   matches,
   isLoading = false,
+  sampleData,
   onContactOwner,
   onSendToDoctor,
   onRequestMoreMatches,
   onDownloadReport,
 }: AIMatchingResultsProps) {
   const [selectedMatch, setSelectedMatch] = useState<MatchResult | null>(null)
+  const [contactModalOpen, setContactModalOpen] = useState(false)
+  const [selectedContactMatch, setSelectedContactMatch] = useState<MatchResult | null>(null)
+  const [storageModalOpen, setStorageModalOpen] = useState(false)
+  const [selectedStorageMatch, setSelectedStorageMatch] = useState<MatchResult | null>(null)
 
   const getRiskColor = (risk: string) => {
     switch (risk) {
@@ -71,6 +81,32 @@ export function AIMatchingResults({
       default:
         return "text-gray-600"
     }
+  }
+
+  const handleContactOwner = (match: MatchResult) => {
+    setSelectedContactMatch(match)
+    setContactModalOpen(true)
+  }
+
+  const handleStoreCells = (match: MatchResult) => {
+    setSelectedStorageMatch(match)
+    setStorageModalOpen(true)
+  }
+
+  const handleDownloadReport = () => {
+    if (!sampleData) {
+      alert("Sample data not available for report generation")
+      return
+    }
+
+    const reportData = {
+      sampleData,
+      matches,
+      generatedAt: new Date().toISOString(),
+      reportId: `RPT-${Date.now()}`
+    }
+
+    generatePDFReport(reportData)
   }
 
   if (isLoading) {
@@ -264,7 +300,7 @@ export function AIMatchingResults({
               </Tabs>
 
               <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-border">
-                <Button onClick={() => onContactOwner(match.id)} className="flex-1 min-w-[120px]">
+                <Button onClick={() => handleContactOwner(match)} className="flex-1 min-w-[120px]">
                   <Send className="mr-2 h-4 w-4" />
                   Contact Owner
                 </Button>
@@ -273,7 +309,11 @@ export function AIMatchingResults({
                 </Button>
                 <Button variant="outline" onClick={() => setSelectedMatch(match)} className="flex-1 min-w-[120px]">
                   <BarChart3 className="mr-2 h-4 w-4" />
-                  Detailed Analysis
+                  View Details
+                </Button>
+                <Button variant="outline" onClick={() => handleStoreCells(match)} className="flex-1 min-w-[120px]">
+                  <Database className="mr-2 h-4 w-4" />
+                  Store Cells
                 </Button>
               </div>
             </CardContent>
@@ -289,7 +329,7 @@ export function AIMatchingResults({
               <RefreshCw className="mr-2 h-4 w-4" />
               Request More Matches
             </Button>
-            <Button variant="outline" onClick={onDownloadReport}>
+            <Button variant="outline" onClick={handleDownloadReport}>
               <Download className="mr-2 h-4 w-4" />
               Download Full Report (PDF)
             </Button>
@@ -374,6 +414,22 @@ export function AIMatchingResults({
           </Card>
         </div>
       )}
+
+      {/* Contact Owner Modal */}
+      <ContactOwnerModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        match={selectedContactMatch}
+        sampleType={sampleData?.sampleType || "stem-cells"}
+      />
+
+      {/* Storage Management Modal */}
+      <StorageManagement
+        isOpen={storageModalOpen}
+        onClose={() => setStorageModalOpen(false)}
+        match={selectedStorageMatch}
+        sampleType={sampleData?.sampleType || "stem-cells"}
+      />
     </div>
   )
 }

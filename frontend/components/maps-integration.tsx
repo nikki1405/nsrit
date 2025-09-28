@@ -1,11 +1,12 @@
 "use client"
-
+import { useRouter } from "next/navigation"
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { MapPin, Navigation, Phone, Clock, Shield, Star } from "lucide-react"
-
+import { StorageManagement } from "./storage-management"
 interface HealthBank {
   id: number
   name: string
@@ -24,55 +25,58 @@ interface HealthBank {
 const mockHealthBanks: HealthBank[] = [
   {
     id: 1,
-    name: "BioSecure Storage Center",
-    address: "123 Medical Plaza, San Francisco, CA 94102",
-    distance: "2.3 miles",
+    name: "CryoLife India - Mumbai",
+    address: "Bandra Kurla Complex, Mumbai, Maharashtra 400051, India",
+    distance: "3.2 km",
     rating: 4.8,
-    price: "$150/year",
+    price: "₹12,000/year",
     safetyRating: "A+",
     capacity: "Available",
-    phone: "(415) 555-0123",
+    phone: "+91 22 5555 0123",
     hours: "24/7",
     services: ["Stem Cell Storage", "Blood Banking", "Tissue Preservation"],
-    coordinates: { lat: 37.7749, lng: -122.4194 },
+    coordinates: { lat: 19.060, lng: 72.870 },
   },
   {
     id: 2,
-    name: "MedVault Bio Repository",
-    address: "456 Health Ave, San Francisco, CA 94103",
-    distance: "4.1 miles",
-    rating: 4.9,
-    price: "$200/year",
+    name: "MedVault Bio - Bengaluru",
+    address: "Whitefield Main Rd, Bengaluru, Karnataka 560066, India",
+    distance: "7.4 km",
+    rating: 4.7,
+    price: "₹15,000/year",
     safetyRating: "A++",
     capacity: "Limited",
-    phone: "(415) 555-0456",
+    phone: "+91 80 5555 0456",
     hours: "Mon-Fri 8AM-6PM",
     services: ["Premium Storage", "Genetic Banking", "Research Samples"],
-    coordinates: { lat: 37.7849, lng: -122.4094 },
+    coordinates: { lat: 12.969, lng: 77.750 },
   },
   {
     id: 3,
-    name: "Pacific Bio Storage",
-    address: "789 Science Dr, San Francisco, CA 94104",
-    distance: "5.8 miles",
+    name: "Pacific Bio Storage - Delhi",
+    address: "AIIMS Campus, Ansari Nagar, New Delhi, 110029, India",
+    distance: "5.1 km",
     rating: 4.6,
-    price: "$120/year",
+    price: "₹10,000/year",
     safetyRating: "A",
     capacity: "Available",
-    phone: "(415) 555-0789",
+    phone: "+91 11 5555 0789",
     hours: "Mon-Sat 9AM-5PM",
     services: ["Basic Storage", "Blood Banking", "Bone Marrow"],
-    coordinates: { lat: 37.7949, lng: -122.3994 },
+    coordinates: { lat: 28.567, lng: 77.210 },
   },
 ]
 
-export function MapsIntegration() {
+export function MapsIntegration({ doctorApproved = false }: { doctorApproved?: boolean }) {
   const [selectedBank, setSelectedBank] = useState<HealthBank | null>(null)
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null)
-
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [storageOpen, setStorageOpen] = useState(false)
+  const [storageBank, setStorageBank] = useState<HealthBank | null>(null)
+  const router = useRouter()
   useEffect(() => {
-    // Get user's location (mock for demo)
-    setUserLocation({ lat: 37.7749, lng: -122.4194 })
+    // Get user's location (mock for demo - Bengaluru)
+    setUserLocation({ lat: 12.9716, lng: 77.5946 })
   }, [])
 
   const getCapacityColor = (capacity: string) => {
@@ -94,6 +98,16 @@ export function MapsIntegration() {
     window.open(url, "_blank")
   }
 
+  const handleCallNow = (bank: HealthBank) => {
+    const tel = bank.phone.replace(/\s|\(|\)|-/g, "")
+    window.open(`tel:${tel}`)
+  }
+
+  const handleViewDetails = (bank: HealthBank) => {
+    setSelectedBank(bank)
+    setDetailsOpen(true)
+  }
+
   return (
     <div className="space-y-6">
       {/* Map Placeholder */}
@@ -101,7 +115,7 @@ export function MapsIntegration() {
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
             <MapPin className="h-5 w-5" />
-            <span>Nearby Health Banks</span>
+            <span>Health Banks in India</span>
           </CardTitle>
           <p className="text-muted-foreground">Find secure bio-sample storage facilities near you</p>
         </CardHeader>
@@ -176,14 +190,21 @@ export function MapsIntegration() {
                     <Navigation className="mr-2 h-4 w-4" />
                     Get Directions
                   </Button>
-                  <Button variant="outline" className="flex-1 min-w-[120px] bg-transparent">
+                  <Button variant="outline" onClick={() => handleCallNow(bank)} className="flex-1 min-w-[120px] bg-transparent">
                     <Phone className="mr-2 h-4 w-4" />
                     Call Now
                   </Button>
-                  <Button variant="outline" className="flex-1 min-w-[120px] bg-transparent">
+                  <Button variant="outline" onClick={() => handleViewDetails(bank)} className="flex-1 min-w-[120px] bg-transparent">
                     View Details
                   </Button>
-                  <Button className="flex-1 min-w-[120px]" disabled={bank.capacity === "Full"}>
+                  <Button
+                    className="flex-1 min-w-[120px]"
+                    disabled={bank.capacity === "Full"}
+                    onClick={() => {
+                      setStorageBank(bank)
+                      setStorageOpen(true)
+                    }}
+                  >
                     {bank.capacity === "Full" ? "Fully Booked" : "Store Cells"}
                   </Button>
                 </div>
@@ -192,6 +213,53 @@ export function MapsIntegration() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Details Modal */}
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedBank?.name}</DialogTitle>
+            <DialogDescription>
+              {selectedBank?.address}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2 text-sm">
+              <Shield className="h-4 w-4 text-muted-foreground" />
+              <span>Safety Rating: {selectedBank?.safetyRating}</span>
+            </div>
+            <div className="flex items-center space-x-2 text-sm">
+              <Clock className="h-4 w-4 text-muted-foreground" />
+              <span>Hours: {selectedBank?.hours}</span>
+            </div>
+            <div className="text-sm">
+              <span className="font-medium">Services: </span>
+              {selectedBank?.services.join(", ")}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* StorageManagement Modal */}
+      {storageBank && (
+        <StorageManagement
+          isOpen={storageOpen}
+          onClose={() => setStorageOpen(false)}
+          match={{
+            id: String(storageBank.id),
+            donorId: String(storageBank.id),
+            recipientId: "recipient-1",
+            matchScore: 95,
+            compatibility: "Excellent",
+            matchFactors: [],
+            riskAssessment: "Low",
+            recommendedActions: ["Proceed with storage"],
+            aiConfidence: 0.99,
+            processingTime: 1
+          }}
+          sampleType={storageBank.name}
+        />
+      )}
 
       {/* Additional Information */}
       <Card>

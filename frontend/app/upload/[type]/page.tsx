@@ -206,6 +206,7 @@ export default function UploadPage() {
             <AIMatchingResults
               matches={matches}
               isLoading={isProcessing}
+              sampleData={processedData}
               onContactOwner={handleContactOwner}
               onSendToDoctor={handleSendToDoctor}
               onRequestMoreMatches={handleRequestMoreMatches}
